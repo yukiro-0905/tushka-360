@@ -219,6 +219,27 @@ function showArtworkInfo(id){
   const desc=lang==='mn'?w.descmn:w.descen;
   alert(title+'\\n\\n'+artist+'\\n'+date+'\\n'+category+'\\n\\n'+desc);
 }
+async function loadMedievalArtworkImages(){
+  const images=[...document.querySelectorAll('#medievalGallery img.medievalArtworkImage')];
+  await Promise.all(images.map(async img=>{
+    const work=medievalWorks.find(item=>item.id===img.dataset.artId);
+    if(!work)return;
+    try{
+      const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(work.en)+'&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*';
+      const response=await fetch(api);
+      if(!response.ok)throw new Error('Commons API unavailable');
+      const data=await response.json();
+      const pages=Object.values(data.query?.pages||{});
+      const candidate=pages.find(page=>page.thumbnail?.source)||pages.find(page=>page.imageinfo?.[0]?.thumburl||page.imageinfo?.[0]?.url);
+      const imageUrl=candidate?.thumbnail?.source||candidate?.imageinfo?.[0]?.thumburl||candidate?.imageinfo?.[0]?.url;
+      if(imageUrl)img.src=imageUrl;
+      else img.alt=work.en+' — image unavailable';
+    }catch(error){
+      img.alt=work.en+' — image could not be loaded';
+      console.warn('Artwork image search failed:',work.en,error);
+    }
+  }));
+}
 function renderMedievalGallery(){
   const holder=document.getElementById('medievalGallery'); if(!holder)return;
   const q=(document.getElementById('artSearch')?.value||'').trim().toLocaleLowerCase();
@@ -235,7 +256,7 @@ function renderMedievalGallery(){
     const date=lang==='mn'?'Огноо: ':'Date: ';
     const saveText=savedArts.includes(w.id)?(lang==='mn'?'✓ Галерейд хадгалсан':'✓ Saved to gallery'):(lang==='mn'?'＋ Миний галерейд нэмэх':'＋ Add to my gallery');
     return `<article class="artCard">
-      <img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(w.file)}?width=900" alt="${title.replaceAll('"','&quot;')}" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 400%22%3E%3Crect width=%22600%22 height=%22400%22 fill=%22%23211715%22/%3E%3Crect x=%2225%22 y=%2225%22 width=%22550%22 height=%22350%22 fill=%22none%22 stroke=%22%23d4b16d%22 stroke-width=%224%22/%3E%3Ctext x=%22300%22 y=%22190%22 fill=%22%23f0d99e%22 font-size=%2224%22 text-anchor=%22middle%22 font-family=%22serif%22%3ETUSHKA2.0 360%3C/text%3E%3Ctext x=%22300%22 y=%22230%22 fill=%22%23d4b16d%22 font-size=%2216%22 text-anchor=%22middle%22%3EArtwork image unavailable%3C/text%3E%3C/svg%3E'">
+      <img loading="lazy" class="medievalArtworkImage" data-art-id="${w.id}" src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 400%22%3E%3Crect width=%22600%22 height=%22400%22 fill=%22%23211715%22/%3E%3Ctext x=%22300%22 y=%22200%22 fill=%22%23d4b16d%22 font-size=%2222%22 text-anchor=%22middle%22%3EЗураг ачаалж байна...%3C/text%3E%3C/svg%3E" alt="${title.replaceAll('"','&quot;')}">
       <div class="artMeta"><div class="tag">${category.toUpperCase()}</div>
       <h3>${title}</h3><p class="artFacts">${artist}${w.artist} · ${date}${w.date}</p>
       <p>${desc}</p>
@@ -245,6 +266,7 @@ function renderMedievalGallery(){
   }).join('');
   document.getElementById('artCount').textContent=lang==='mn'?`${filtered.length} / 50 бүтээл`:`${filtered.length} / 50 artworks`;
   document.getElementById('noArtResults').hidden=filtered.length!==0;
+  loadMedievalArtworkImages();
 }
 document.getElementById('artSearch').addEventListener('input',renderMedievalGallery);
 document.getElementById('artCategory').addEventListener('change',renderMedievalGallery);
