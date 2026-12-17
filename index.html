@@ -235,7 +235,7 @@ function renderMedievalGallery(){
     const date=lang==='mn'?'Огноо: ':'Date: ';
     const saveText=savedArts.includes(w.id)?(lang==='mn'?'✓ Галерейд хадгалсан':'✓ Saved to gallery'):(lang==='mn'?'＋ Миний галерейд нэмэх':'＋ Add to my gallery');
     return `<article class="artCard">
-      <img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(w.file)}?width=900" alt="${title.replaceAll('"','&quot;')}">
+      <img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(w.file)}?width=900" alt="${title.replaceAll('"','&quot;')}" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 400%22%3E%3Crect width=%22600%22 height=%22400%22 fill=%22%23211715%22/%3E%3Crect x=%2225%22 y=%2225%22 width=%22550%22 height=%22350%22 fill=%22none%22 stroke=%22%23d4b16d%22 stroke-width=%224%22/%3E%3Ctext x=%22300%22 y=%22190%22 fill=%22%23f0d99e%22 font-size=%2224%22 text-anchor=%22middle%22 font-family=%22serif%22%3ETUSHKA2.0 360%3C/text%3E%3Ctext x=%22300%22 y=%22230%22 fill=%22%23d4b16d%22 font-size=%2216%22 text-anchor=%22middle%22%3EArtwork image unavailable%3C/text%3E%3C/svg%3E'">
       <div class="artMeta"><div class="tag">${category.toUpperCase()}</div>
       <h3>${title}</h3><p class="artFacts">${artist}${w.artist} · ${date}${w.date}</p>
       <p>${desc}</p>
@@ -249,7 +249,13 @@ function renderMedievalGallery(){
 document.getElementById('artSearch').addEventListener('input',renderMedievalGallery);
 document.getElementById('artCategory').addEventListener('change',renderMedievalGallery);
 
-let savedArts=JSON.parse(localStorage.getItem('tushkaSavedArts')||'[]');
+let savedArts=[];
+try {
+  const storedArts=JSON.parse(localStorage.getItem('tushkaSavedArts')||'[]');
+  savedArts=Array.isArray(storedArts)?storedArts.filter(id=>typeof id==='string'):[];
+} catch(e) {
+  savedArts=[];
+}
 function renderGallery(){
  const holder=document.getElementById('myGalleryItems'); if(!holder)return;
  if(!savedArts.length){holder.innerHTML='<div class="emptyGallery">'+(lang==='mn'?'Таны галерей одоогоор хоосон байна. Үзмэрүүдээс “Миний галерейд нэмэх” товчийг дараарай.':'Your gallery is empty. Choose an artwork and press “Add to my gallery”.')+'</div>';return;}
@@ -276,7 +282,14 @@ const questionBank=[
 function renderQuestions(){const holder=document.getElementById('quickQuestions');if(!holder)return;holder.innerHTML=questionBank.map((item,i)=>`<button type="button" onclick="answerPreset(${i})">${item.q[lang]}</button>`).join('')}
 function answerPreset(i){const item=questionBank[i];addMsg(item.q[lang],'user');addMsg(item.a[lang])}
 document.getElementById('chatForm').onsubmit=e=>{e.preventDefault();const q=document.getElementById('chatInput').value.trim();if(!q)return;addMsg(q,'user');document.getElementById('chatInput').value='';const match=questionBank.find(item=>item.q.mn.toLowerCase()===q.toLowerCase()||item.q.en.toLowerCase()===q.toLowerCase());addMsg(match?match.a[lang]:(lang==='mn'?'Доорх бэлэн асуултуудаас сонгоорой. Энэ хөтөч нь сонгосон сэдвүүдийн тайлбарыг харуулдаг.':'Please choose one of the preset questions below. This guide displays explanations for the available topics.'))};
-renderQuestions();renderGallery();updateSaveButtons();renderMedievalGallery();
+renderQuestions();
+renderGallery();
+updateSaveButtons();
+if (Array.isArray(medievalWorks) && medievalWorks.length === 50) {
+  renderMedievalGallery();
+} else {
+  console.error('Medieval collection data did not load correctly.');
+}
 
 // Accessibility preferences
 const accessPanel=document.getElementById('accessPanel');
