@@ -37,6 +37,48 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:#8f806d;font-size:1
 @media(max-width:800px){.myGallery{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.myGallery{grid-template-columns:1fr}}
 
+
+/* Accessibility controls */
+.accessDock{position:fixed;left:18px;bottom:18px;z-index:40;display:flex;gap:8px;flex-wrap:wrap}
+.accessBtn,.soundBtn{border:1px solid var(--gold);background:#211715;color:#f4e6c8;padding:11px 13px;border-radius:4px;cursor:pointer;font-size:12px;box-shadow:0 5px 20px #0008}
+.accessPanel{position:fixed;left:18px;bottom:68px;z-index:41;width:min(330px,calc(100vw - 36px));max-height:75vh;overflow:auto;background:#211715;color:#f4e6c8;border:1px solid var(--gold);padding:18px;box-shadow:0 18px 50px #000b;display:none}
+.accessPanel.open{display:block}
+.accessPanel h2{font:20px Cinzel,serif;color:var(--gold2);margin:0 0 14px}
+.accessPanel label{display:block;font-size:12px;line-height:1.5;margin:12px 0 6px}
+.accessPanel select,.accessPanel button{background:#30211d;color:#fff0d0;border:1px solid #a88954;padding:9px;width:100%;border-radius:3px}
+.accessPanel button{cursor:pointer;margin-top:8px}
+.accessPanel .smallNote{font-size:10px;color:#c8b99e;line-height:1.5}
+body.largeText{font-size:1.13em}
+body.largeText p,body.largeText li,body.largeText .artMeta p,body.largeText .era p{font-size:1.18em!important;line-height:1.8!important}
+body.extraLargeText{font-size:1.27em}
+body.extraLargeText p,body.extraLargeText li,body.extraLargeText .artMeta p,body.extraLargeText .era p{font-size:1.32em!important;line-height:1.9!important}
+body.highContrast{--bg:#000;--panel:#050505;--panel2:#111;--gold:#ffdf00;--gold2:#fff36a;--cream:#fff;--muted:#f0f0f0;--wine:#7a001b;--line:rgba(255,255,255,.75);background:#000;color:#fff}
+body.highContrast .artCard,body.highContrast .tour,body.highContrast .chat,body.highContrast .accessPanel{background:#050505;border-color:#fff}
+body.highContrast p,body.highContrast .artMeta p,body.highContrast .era p,body.highContrast footer{color:#fff!important}
+body.underlinedLinks a{text-decoration:underline!important;text-underline-offset:3px}
+@media(max-width:520px){.accessDock{left:10px;bottom:10px}.accessPanel{left:10px;bottom:60px}}
+
+
+/* Color-vision friendly palettes; media (images/video) remain untouched. */
+body.color-protanopia,body.color-deuteranopia{
+ --gold:#f4d35e;--gold2:#ffe89a;--cream:#fff4d6;--muted:#e4d7b7;
+ --wine:#245b78;--line:rgba(255,232,154,.5);
+}
+body.color-tritanopia{
+ --gold:#ffd166;--gold2:#ffe6a3;--cream:#fff0d2;--muted:#ead9bd;
+ --wine:#8b3f32;--line:rgba(255,230,163,.5);
+}
+body.color-protanopia .tag,body.color-deuteranopia .tag,
+body.color-tritanopia .tag{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+
+
+.hero-art img,.artCard img,.tour img,.savedCard img{
+ display:block;max-width:100%;visibility:visible;opacity:1;
+}
+.videoFrame{min-height:220px}
+.videoFrame iframe{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}
+@media(max-width:520px){.videoFrame iframe{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}}
+
 </style>
 </head>
 <body>
@@ -45,6 +87,33 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:#8f806d;font-size:1
 <nav class="links"><a href="#gallery" data-mn="Галерей" data-en="Gallery">Галерей</a><a href="#history" data-mn="Түүхэн үе" data-en="Timeline">Түүхэн үе</a><a href="#tour" data-mn="Аялал" data-en="Tour">Аялал</a><a href="#videos" data-mn="Видео" data-en="Videos">Видео</a><a href="#my-gallery" data-mn="Миний галерей" data-en="My Gallery">Миний галерей</a><a href="#about" data-mn="Бидний тухай" data-en="About">Бидний тухай</a></nav>
 <div class="navright"><button class="lang" id="langBtn">MN / EN</button><button class="menuBtn" onclick="document.querySelector('.links').style.display=document.querySelector('.links').style.display==='flex'?'none':'flex'">☰</button></div>
 </div></header>
+
+<div class="accessDock" aria-label="Accessibility and sound controls">
+ <button class="accessBtn" id="accessToggle" aria-expanded="false">♿ Хүртээмж</button>
+ <button class="soundBtn" id="soundToggle" aria-pressed="false">♫ Дуу асаах</button>
+</div>
+<section class="accessPanel" id="accessPanel" role="region" aria-label="Хүртээмжийн тохиргоо">
+ <h2 data-mn="Хүртээмжийн тохиргоо" data-en="Accessibility settings">Хүртээмжийн тохиргоо</h2>
+ <label for="colorMode" data-mn="Өнгө ялгах тохиргоо" data-en="Color vision support">Өнгө ялгах тохиргоо</label>
+ <select id="colorMode">
+  <option value="default" data-mn="Энгийн өнгө" data-en="Default colors">Энгийн өнгө</option>
+  <option value="protanopia" data-mn="Улаан өнгө ялгахад хүндрэлтэй" data-en="Protanopia (red-weak)">Улаан өнгө ялгахад хүндрэлтэй</option>
+  <option value="deuteranopia" data-mn="Ногоон өнгө ялгахад хүндрэлтэй" data-en="Deuteranopia (green-weak)">Ногоон өнгө ялгахад хүндрэлтэй</option>
+  <option value="tritanopia" data-mn="Цэнхэр өнгө ялгахад хүндрэлтэй" data-en="Tritanopia (blue-weak)">Цэнхэр өнгө ялгахад хүндрэлтэй</option>
+  <option value="monochrome" data-mn="Хар цагаан" data-en="Monochrome">Хар цагаан</option>
+ </select>
+ <label for="visionMode" data-mn="Текстийн хэмжээ" data-en="Text size">Текстийн хэмжээ</label>
+ <select id="visionMode">
+  <option value="normal" data-mn="Энгийн" data-en="Normal">Энгийн</option>
+  <option value="large" data-mn="Том" data-en="Large">Том</option>
+  <option value="extra" data-mn="Маш том" data-en="Extra large">Маш том</option>
+ </select>
+ <button id="contrastToggle" aria-pressed="false" data-mn="Өндөр контраст асаах" data-en="Enable high contrast">Өндөр контраст асаах</button>
+ <button id="underlineToggle" aria-pressed="false" data-mn="Линкүүдийг доогуур зурах" data-en="Underline links">Линкүүдийг доогуур зурах</button>
+ <button id="resetAccess" data-mn="Тохиргоог анхны болгох" data-en="Reset settings">Тохиргоог анхны болгох</button>
+ <p class="smallNote" data-mn="Тохиргоо таны энэ төхөөрөмж дээр хадгалагдана. Өнгөний шүүлтүүр нь туслах хэрэгсэл бөгөөд бүх төрлийн өнгөний харааны онцлогт бүрэн тохирно гэсэн баталгаа биш." data-en="Settings are saved on this device. Color filters are assistive options and may not perfectly match every person's color vision.">Тохиргоо таны энэ төхөөрөмж дээр хадгалагдана. Өнгөний шүүлтүүр нь туслах хэрэгсэл бөгөөд бүх төрлийн өнгөний харааны онцлогт бүрэн тохирно гэсэн баталгаа биш.</p>
+</section>
+
 <main>
 <section class="wrap hero">
 <div><div class="eyebrow" data-mn="Дундад зууны урлагийн ертөнцөд тавтай морил" data-en="WELCOME TO THE WORLD OF MEDIEVAL ART">Дундад зууны урлагийн ертөнцөд тавтай морил</div>
@@ -72,7 +141,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:#8f806d;font-size:1
 <section class="section" id="videos"><div class="wrap">
 <div class="sectionHead"><div><div class="eyebrow" data-mn="ҮЗЭХ, СУДЛАХ" data-en="WATCH & DISCOVER">ҮЗЭХ, СУДЛАХ</div><h2 data-mn="Дундад зууны урлаг — видео" data-en="Medieval art — video">Дундад зууны урлаг — видео</h2></div>
 <p data-mn="Дундад зууны урлаг, архитектурын гол хэв маягуудыг видеоноос үзэж танилцаарай." data-en="Explore the major styles of medieval art and architecture in this video.">Дундад зууны урлаг, архитектурын гол хэв маягуудыг видеоноос үзэж танилцаарай.</p></div>
-<div class="videoFrame"><iframe src="https://www.youtube-nocookie.com/embed/300fnhh2ecA" title="Medieval Art — Culturonauta" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+<div class="videoFrame"><iframe src="https://www.youtube.com/embed/300fnhh2ecA" title="Medieval Art — Culturonauta" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
 <p class="videoCaption" data-mn="Энэ видео нь Романеск, Византийн болон Готик урлагийн онцлогийг тайлбарлана. Видео YouTube-ээс шууд энэ хуудсан дээр тоглоно." data-en="This video introduces Romanesque, Byzantine and Gothic art. It plays directly on this page from YouTube.">Энэ видео нь Романеск, Византийн болон Готик урлагийн онцлогийг тайлбарлана. Видео YouTube-ээс шууд энэ хуудсан дээр тоглоно.</p>
 <a class="videoSource" href="https://www.youtube.com/watch?v=300fnhh2ecA" target="_blank" rel="noopener">Watch on YouTube ↗</a>
 </div></section>
@@ -92,7 +161,10 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:#8f806d;font-size:1
 let lang='mn';
 const translations = {portrait:{mn:'Дундад зууны хөрөг зурагт хүний төрхийг зөвхөн адилхан гаргахаас гадна нийгмийн байр суурь, шашны итгэл үнэмшил, эрх мэдлийг илэрхийлэх нь түгээмэл байв. Хожуу үед дүрслэл илүү бодит болж эхэлсэн.',en:'Medieval portraiture often communicated more than likeness: it could signal social status, religious belief and authority. In later periods, artists increasingly explored naturalistic representation.'},sacred:{mn:'Шашны урлаг дундад зууны Европын дүрслэх урлагт гол байр суурь эзэлж байв. Зураг, ханын чимэглэл, тахилын ширээний бүтээлүүд нь Библийн үйл явдал болон гэгээнтнүүдийн түүхийг өгүүлдэг.',en:'Sacred art held a central place in medieval European visual culture. Paintings, murals and altarpieces depicted biblical narratives and the lives of saints.'},manuscript:{mn:'Гэрэлт гар бичмэл гэдэг нь алт, мөнгөн хуудас, тод өнгө, чимэг үсэг, жижиг зураг ашиглан урласан ном юм. Ийм бүтээлүүдийг ихэвчлэн сүм хийдийн бичээч, зураачид гараар бүтээдэг байв.',en:'Illuminated manuscripts are books decorated by hand with gold or silver leaf, vivid pigments, ornamental lettering and miniature illustrations. They were often produced by scribes and artists in religious scriptoria.'}};
 function showInfo(key){const d=translations[key][lang];alert(d)}
-document.getElementById('langBtn').onclick=()=>{lang=lang==='mn'?'en':'mn';document.documentElement.lang=lang;document.querySelectorAll('[data-mn]').forEach(el=>el.innerHTML=el.dataset[lang]);document.getElementById('chatInput').placeholder=lang==='mn'?'Асуултаа бичнэ үү...':'Type your question...';document.getElementById('langBtn').textContent=lang==='mn'?'MN / EN':'EN / MN';renderQuestions();renderGallery();updateSaveButtons()};
+document.getElementById('langBtn').onclick=()=>{lang=lang==='mn'?'en':'mn';document.documentElement.lang=lang;document.querySelectorAll('[data-mn]').forEach(el=>el.innerHTML=el.dataset[lang]);document.getElementById('chatInput').placeholder=lang==='mn'?'Асуултаа бичнэ үү...':'Type your question...';document.getElementById('langBtn').textContent=lang==='mn'?'MN / EN':'EN / MN';renderQuestions();renderGallery();updateSaveButtons();
+ if(typeof soundOn!=='undefined')document.getElementById('soundToggle').textContent=soundOn?(lang==='mn'?'♫ Дуу унтраах':'♫ Turn sound off'):(lang==='mn'?'♫ Дуу асаах':'♫ Turn sound on');
+ if(typeof applyAccessPrefs==='function')applyAccessPrefs();
+};
 
 const artData = {
  portrait:{title:{mn:'Хөрөг зургийн урлаг',en:'The art of portraiture'},img:'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=900&q=85'},
@@ -127,5 +199,78 @@ function renderQuestions(){const holder=document.getElementById('quickQuestions'
 function answerPreset(i){const item=questionBank[i];addMsg(item.q[lang],'user');addMsg(item.a[lang])}
 document.getElementById('chatForm').onsubmit=e=>{e.preventDefault();const q=document.getElementById('chatInput').value.trim();if(!q)return;addMsg(q,'user');document.getElementById('chatInput').value='';const match=questionBank.find(item=>item.q.mn.toLowerCase()===q.toLowerCase()||item.q.en.toLowerCase()===q.toLowerCase());addMsg(match?match.a[lang]:(lang==='mn'?'Доорх бэлэн асуултуудаас сонгоорой. Энэ хөтөч нь сонгосон сэдвүүдийн тайлбарыг харуулдаг.':'Please choose one of the preset questions below. This guide displays explanations for the available topics.'))};
 renderQuestions();renderGallery();updateSaveButtons();
+
+// Accessibility preferences
+const accessPanel=document.getElementById('accessPanel');
+const accessToggle=document.getElementById('accessToggle');
+const colorMode=document.getElementById('colorMode');
+const visionMode=document.getElementById('visionMode');
+const contrastToggle=document.getElementById('contrastToggle');
+const underlineToggle=document.getElementById('underlineToggle');
+const accessDefaults={color:'default',vision:'normal',contrast:false,underline:false};
+let accessPrefs={...accessDefaults,...JSON.parse(localStorage.getItem('tushkaAccessPrefs')||'{}')};
+function saveAccessPrefs(){localStorage.setItem('tushkaAccessPrefs',JSON.stringify(accessPrefs))}
+function applyAccessPrefs(){
+ document.body.classList.remove('color-protanopia','color-deuteranopia','color-tritanopia','color-monochrome','largeText','extraLargeText','highContrast','underlinedLinks');
+ if(accessPrefs.color!=='default')document.body.classList.add('color-'+accessPrefs.color);
+ if(accessPrefs.vision==='large')document.body.classList.add('largeText');
+ if(accessPrefs.vision==='extra')document.body.classList.add('extraLargeText');
+ document.body.classList.toggle('highContrast',!!accessPrefs.contrast);
+ document.body.classList.toggle('underlinedLinks',!!accessPrefs.underline);
+ colorMode.value=accessPrefs.color;visionMode.value=accessPrefs.vision;
+ contrastToggle.setAttribute('aria-pressed',String(!!accessPrefs.contrast));
+ underlineToggle.setAttribute('aria-pressed',String(!!accessPrefs.underline));
+ contrastToggle.textContent=accessPrefs.contrast?(lang==='mn'?'Өндөр контраст унтраах':'Disable high contrast'):(lang==='mn'?'Өндөр контраст асаах':'Enable high contrast');
+ underlineToggle.textContent=accessPrefs.underline?(lang==='mn'?'Доогуур зураасыг арилгах':'Remove link underlines'):(lang==='mn'?'Линкүүдийг доогуур зурах':'Underline links');
+}
+accessToggle.onclick=()=>{const opened=accessPanel.classList.toggle('open');accessToggle.setAttribute('aria-expanded',String(opened))};
+colorMode.onchange=()=>{accessPrefs.color=colorMode.value;saveAccessPrefs();applyAccessPrefs()};
+visionMode.onchange=()=>{accessPrefs.vision=visionMode.value;saveAccessPrefs();applyAccessPrefs()};
+contrastToggle.onclick=()=>{accessPrefs.contrast=!accessPrefs.contrast;saveAccessPrefs();applyAccessPrefs()};
+underlineToggle.onclick=()=>{accessPrefs.underline=!accessPrefs.underline;saveAccessPrefs();applyAccessPrefs()};
+document.getElementById('resetAccess').onclick=()=>{accessPrefs={...accessDefaults};saveAccessPrefs();applyAccessPrefs()};
+applyAccessPrefs();
+
+// Optional ambient sound: starts only after the visitor presses the button.
+let ambientContext=null,ambientNodes=[];
+function startAmbientSound(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return false;
+ ambientContext=new AudioCtx();
+ const master=ambientContext.createGain();master.gain.value=0.025;master.connect(ambientContext.destination);
+ [110,164.81,220].forEach((freq,i)=>{
+  const osc=ambientContext.createOscillator(),gain=ambientContext.createGain();
+  osc.type=i===1?'sine':'triangle';osc.frequency.value=freq;gain.gain.value=i===0?.55:(i===1?.22:.12);
+  osc.connect(gain);gain.connect(master);osc.start();ambientNodes.push(osc,gain);
+ });
+ ambientNodes.push(master);return true;
+}
+function stopAmbientSound(){
+ if(ambientContext){ambientNodes.forEach(n=>{try{if(n.stop)n.stop();if(n.disconnect)n.disconnect()}catch(e){}});ambientContext.close();ambientContext=null;ambientNodes=[]}
+}
+const soundToggle=document.getElementById('soundToggle');
+let soundOn=false;
+soundToggle.onclick=()=>{
+ if(!soundOn){
+  try{soundOn=startAmbientSound()}catch(e){soundOn=false}
+ }else{stopAmbientSound();soundOn=false}
+ soundToggle.setAttribute('aria-pressed',String(soundOn));
+ soundToggle.textContent=soundOn?(lang==='mn'?'♫ Дуу унтраах':'♫ Turn sound off'):(lang==='mn'?'♫ Дуу асаах':'♫ Turn sound on');
+};
+
 </script>
+<script>
+document.addEventListener('error',function(e){
+ const el=e.target;
+ if(el&&el.tagName==='IMG'&&!el.dataset.fallbackApplied){
+  el.dataset.fallbackApplied='1';
+  el.alt=el.alt||'Artwork image unavailable';
+  el.style.background='radial-gradient(circle at 50% 35%,#806443,#30211d 65%,#17100f)';
+  el.style.objectFit='contain';
+  el.style.padding='24px';
+  el.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="#211715"/><rect x="42" y="24" width="516" height="352" fill="none" stroke="#d4b16d" stroke-width="5"/><path d="M90 310 Q180 140 280 270 T510 190" fill="none" stroke="#d4b16d" stroke-width="8"/><circle cx="300" cy="150" r="55" fill="#806443"/><text x="300" y="350" fill="#f0d99e" font-size="20" text-anchor="middle" font-family="serif">TUSHKA2.0 360</text></svg>');
+ }
+},true);
+</script>
+
 </body></html>
